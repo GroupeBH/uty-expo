@@ -5,71 +5,92 @@
 
 import { Platform } from 'react-native';
 
-// Tokens inspirés du prototype Figma (voir figma/src/styles/globals.css)
-// Palette principale
-const primary = '#030213';
+// Charte graphique basée sur le logo UTY
+// Palette principale (bleu du logo)
+const primary = '#4F5AED'; // Bleu principal UTY
+const primaryLight = '#6B7BFF'; // Bleu clair
+const primaryDark = '#3A47CC'; // Bleu foncé
 const primaryForeground = '#ffffff';
 
-// Couleurs claires
-const backgroundLight = '#ffffff';
-const foregroundLight = '#0f0f14';
-const secondaryLight = '#ececf0';
-const secondaryForegroundLight = primary;
-const mutedLight = '#ececf0';
-const mutedForegroundLight = '#717182';
-const accentLight = '#e9ebef';
-const borderLight = 'rgba(0,0,0,0.1)';
-const inputBackgroundLight = '#f3f3f5';
-const destructiveLight = '#d4183d';
+// Couleurs d'accent (complémentaires)
+const accentOrange = '#F97316'; // Orange livreur
+const accentGreen = '#10B981'; // Vert vendeur
+const accentBlue = '#0F9AFE'; // Bleu action
 
-// Couleurs sombres (approximations hex des oklch du Figma)
-const backgroundDark = '#0f0f14';
-const foregroundDark = '#f4f4f8';
-const secondaryDark = '#3f3f4a';
-const secondaryForegroundDark = '#f4f4f8';
-const mutedDark = '#3f3f4a';
-const mutedForegroundDark = '#b7bcc7';
-const accentDark = '#3f3f4a';
-const borderDark = '#3f3f4a';
-const destructiveDark = '#9c2233';
+// Couleurs claires
+const backgroundLight = '#FFFFFF';
+const foregroundLight = '#111827';
+const secondaryLight = '#F3F4F6';
+const secondaryForegroundLight = '#374151';
+const mutedLight = '#F3F4F6';
+const mutedForegroundLight = '#6B7280';
+const accentLight = '#EEF2FF';
+const borderLight = '#E5E7EB';
+const inputBackgroundLight = '#F9FAFB';
+const destructiveLight = '#EF4444';
+
+// Couleurs sombres
+const backgroundDark = '#0F1419';
+const foregroundDark = '#F9FAFB';
+const secondaryDark = '#1F2937';
+const secondaryForegroundDark = '#E5E7EB';
+const mutedDark = '#374151';
+const mutedForegroundDark = '#9CA3AF';
+const accentDark = '#312E81';
+const borderDark = '#374151';
+const destructiveDark = '#DC2626';
 
 const tintColorLight = primary;
-const tintColorDark = primaryForeground;
+const tintColorDark = primaryLight;
 
 export const Colors = {
   light: {
     text: foregroundLight,
+    foreground: foregroundLight,
     background: backgroundLight,
+    primary,
+    primaryLight,
+    primaryDark,
+    primaryForeground,
     tint: tintColorLight,
     icon: mutedForegroundLight,
-    tabIconDefault: '#a0a3ad',
-    tabIconSelected: tintColorLight,
+    tabIconDefault: '#9CA3AF',
+    tabIconSelected: primary,
     card: backgroundLight,
     border: borderLight,
     muted: mutedLight,
     mutedForeground: mutedForegroundLight,
     accent: accentLight,
+    accentBlue,
+    accentGreen,
+    accentOrange,
     secondary: secondaryLight,
     secondaryForeground: secondaryForegroundLight,
-    primaryForeground,
     inputBackground: inputBackgroundLight,
     destructive: destructiveLight,
   },
   dark: {
     text: foregroundDark,
+    foreground: foregroundDark,
     background: backgroundDark,
+    primary: primaryLight,
+    primaryLight,
+    primaryDark: primary,
+    primaryForeground: backgroundDark,
     tint: tintColorDark,
     icon: mutedForegroundDark,
-    tabIconDefault: '#94A3B8',
-    tabIconSelected: tintColorDark,
-    card: backgroundDark,
+    tabIconDefault: '#9CA3AF',
+    tabIconSelected: primaryLight,
+    card: secondaryDark,
     border: borderDark,
     muted: mutedDark,
     mutedForeground: mutedForegroundDark,
     accent: accentDark,
+    accentBlue,
+    accentGreen,
+    accentOrange,
     secondary: secondaryDark,
     secondaryForeground: secondaryForegroundDark,
-    primaryForeground: primary,
     inputBackground: backgroundDark,
     destructive: destructiveDark,
   },
@@ -81,19 +102,29 @@ export const Spacing = {
   md: 12,
   lg: 16,
   xl: 24,
+  xxl: 32,
 };
 
 export const Radius = {
   sm: 8,
-  md: 10,
-  lg: 12,
-  xl: 14,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 24,
+  full: 9999,
 };
 
 export const Typography = {
   baseSize: 16,
   weightNormal: '400' as const,
   weightMedium: '500' as const,
+};
+
+// Couleurs par rôle (basées sur le logo UTY)
+export const RoleColors = {
+  client: accentBlue,
+  vendor: accentGreen,
+  courier: accentOrange,
 };
 
 export const Fonts = Platform.select({

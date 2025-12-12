@@ -24,7 +24,7 @@ module.exports = ({ config }) => ({
     slug: APP_SLUG,
     version: APP_VERSION,
     orientation: 'portrait',
-    icon: './assets/images/icon.png',
+    icon: './assets/images/uty.png',
     scheme: APP_SCHEME,
     userInterfaceStyle: 'automatic',
     newArchEnabled: true,
@@ -34,7 +34,7 @@ module.exports = ({ config }) => ({
     android: {
       adaptiveIcon: {
         backgroundColor: EXPO_PUBLIC_ANDROID_ADAPTIVE_BG,
-        foregroundImage: './assets/images/android-icon-foreground.png',
+        foregroundImage: './assets/images/uty.png',
         backgroundImage: './assets/images/android-icon-background.png',
         monochromeImage: './assets/images/android-icon-monochrome.png',
       },
