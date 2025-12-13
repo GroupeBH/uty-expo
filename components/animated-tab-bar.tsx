@@ -99,9 +99,7 @@ function TabBarItem({
   onPress,
   onLongPress,
 }: TabBarItemProps) {
-  const scale = useSharedValue(1);
   const backgroundOpacity = useSharedValue(0);
-  const iconScale = useSharedValue(1);
   const translateY = useSharedValue(0);
 
   useEffect(() => {
@@ -110,16 +108,10 @@ function TabBarItem({
       duration: 250,
     });
     
-    // Animation de l'icône
-    iconScale.value = withSpring(isFocused ? 1.1 : 1, {
-      damping: 12,
+    // Légère translation vers le haut - réduite pour éviter le flou
+    translateY.value = withSpring(isFocused ? -1 : 0, {
+      damping: 20,
       stiffness: 300,
-    });
-    
-    // Légère translation vers le haut
-    translateY.value = withSpring(isFocused ? -2 : 0, {
-      damping: 15,
-      stiffness: 400,
     });
   }, [isFocused]);
 
@@ -130,16 +122,15 @@ function TabBarItem({
         scale: interpolate(
           backgroundOpacity.value,
           [0, 1],
-          [0.8, 1],
+          [0.85, 1],
           Extrapolate.CLAMP
         ),
       },
     ],
   }));
 
-  const iconContainerStyle = useAnimatedStyle(() => ({
+  const contentStyle = useAnimatedStyle(() => ({
     transform: [
-      { scale: iconScale.value },
       { translateY: translateY.value },
     ],
   }));
@@ -151,9 +142,6 @@ function TabBarItem({
       [0.7, 1],
       Extrapolate.CLAMP
     ),
-    transform: [
-      { translateY: translateY.value },
-    ],
   }));
 
   const indicatorStyle = useAnimatedStyle(() => ({
@@ -170,14 +158,14 @@ function TabBarItem({
     ],
   }));
 
-  // Render icon - tailles fixes pour éviter le flou
+  // Render icon - tailles FIXES multiples de 4 pour netteté maximale
+  const iconSize = 28; // Taille fixe, pas de changement pour éviter le flou
   const renderIcon = () => {
     if (options.tabBarIcon) {
-      const iconSize = isFocused ? 28 : 24; // Tailles paires pour netteté
       const IconComponent = options.tabBarIcon({ 
         focused: isFocused, 
         color: isFocused ? activeColor : inactiveColor, 
-        size: iconSize,
+        size: iconSize, // Taille constante
       });
       return IconComponent;
     }
@@ -197,39 +185,42 @@ function TabBarItem({
       {/* Active Background avec gradient */}
       <Animated.View style={[styles.activeBackground, backgroundStyle]}>
         <LinearGradient
-          colors={[activeColor + '20', activeColor + '10']}
+          colors={[activeColor + '20', activeColor + '08']}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
           style={styles.activeBg}
         />
       </Animated.View>
 
-      {/* Icon Container */}
-      <Animated.View style={[styles.iconContainer, iconContainerStyle]}>
-        <View style={styles.iconWrapper}>
-          {renderIcon()}
+      {/* Content avec animation subtile */}
+      <Animated.View style={[styles.content, contentStyle]}>
+        {/* Icon Container - SANS scale pour éviter le flou */}
+        <View style={styles.iconContainer}>
+          <View style={styles.iconWrapper}>
+            {renderIcon()}
+          </View>
         </View>
-      </Animated.View>
 
-      {/* Label */}
-      <Animated.Text
-        style={[
-          styles.label,
-          labelStyle,
-          { 
-            color: isFocused ? activeColor : inactiveColor,
-            fontWeight: isFocused ? '700' : '600',
-          },
-        ]}
-        numberOfLines={1}
-      >
-        {label}
-      </Animated.Text>
+        {/* Label */}
+        <Animated.Text
+          style={[
+            styles.label,
+            labelStyle,
+            { 
+              color: isFocused ? activeColor : inactiveColor,
+              fontWeight: isFocused ? '700' : '600',
+            },
+          ]}
+          numberOfLines={1}
+        >
+          {label}
+        </Animated.Text>
+      </Animated.View>
 
       {/* Active Indicator (barre supérieure) */}
       <Animated.View style={[styles.indicator, indicatorStyle]}>
         <LinearGradient
-          colors={[activeColor, activeColor + 'CC']}
+          colors={[activeColor, activeColor + 'DD']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={styles.indicatorBar}
@@ -260,7 +251,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingHorizontal: Spacing.xs,
     paddingTop: Spacing.md,
-    paddingBottom: Platform.OS === 'ios' ? Spacing.lg : Spacing.md,
+    paddingBottom: Platform.OS === 'ios' ? Spacing.xl : Spacing.md,
     gap: Spacing.xs,
   },
   tab: {
@@ -270,7 +261,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.xs,
     position: 'relative',
-    minHeight: 64,
+    minHeight: 68,
   },
   activeBackground: {
     position: 'absolute',
@@ -284,26 +275,30 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: Radius.lg,
   },
+  content: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   iconContainer: {
-    marginBottom: 2,
+    marginBottom: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconWrapper: {
-    width: 32,
-    height: 32,
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },
   label: {
     fontSize: 11,
     textAlign: 'center',
-    letterSpacing: 0.2,
+    letterSpacing: 0.3,
   },
   indicator: {
     position: 'absolute',
     top: 0,
-    width: 40,
+    width: 44,
     height: 4,
     alignItems: 'center',
   },

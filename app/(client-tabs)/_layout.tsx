@@ -27,7 +27,7 @@ export default function ClientTabLayout() {
           title: 'Accueil',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="house.fill" 
               color={color} 
             />
@@ -40,7 +40,7 @@ export default function ClientTabLayout() {
           title: 'Recherche',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="magnifyingglass.circle.fill" 
               color={color} 
             />
@@ -53,7 +53,7 @@ export default function ClientTabLayout() {
           title: 'Panier',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="cart.fill" 
               color={color} 
             />
@@ -66,7 +66,7 @@ export default function ClientTabLayout() {
           title: 'Commandes',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="shippingbox.fill" 
               color={color} 
             />
@@ -79,7 +79,7 @@ export default function ClientTabLayout() {
           title: 'Compte',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="person.crop.circle.fill" 
               color={color} 
             />

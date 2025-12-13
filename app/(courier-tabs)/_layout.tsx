@@ -24,10 +24,10 @@ export default function CourierTabLayout() {
       <Tabs.Screen
         name="dashboard"
         options={{
-          title: 'Tableau de bord',
+          title: 'Dashboard',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="house.fill" 
               color={color} 
             />
@@ -40,7 +40,7 @@ export default function CourierTabLayout() {
           title: 'Missions',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="list.bullet" 
               color={color} 
             />
@@ -53,7 +53,7 @@ export default function CourierTabLayout() {
           title: 'Carte',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="map.fill" 
               color={color} 
             />
@@ -66,7 +66,7 @@ export default function CourierTabLayout() {
           title: 'Gains',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="dollarsign.circle.fill" 
               color={color} 
             />
@@ -79,7 +79,7 @@ export default function CourierTabLayout() {
           title: 'Profil',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="person.crop.circle.fill" 
               color={color} 
             />

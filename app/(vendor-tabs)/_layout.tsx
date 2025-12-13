@@ -24,10 +24,10 @@ export default function VendorTabLayout() {
       <Tabs.Screen
         name="dashboard"
         options={{
-          title: 'Tableau de bord',
+          title: 'Dashboard',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="chart.bar.fill" 
               color={color} 
             />
@@ -40,7 +40,7 @@ export default function VendorTabLayout() {
           title: 'Produits',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="square.grid.2x2.fill" 
               color={color} 
             />
@@ -53,7 +53,7 @@ export default function VendorTabLayout() {
           title: 'Ajouter',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="plus.circle.fill" 
               color={color} 
             />
@@ -66,7 +66,7 @@ export default function VendorTabLayout() {
           title: 'Commandes',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="shippingbox.fill" 
               color={color} 
             />
@@ -76,10 +76,10 @@ export default function VendorTabLayout() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: 'Parametres',
+          title: 'Reglages',
           tabBarIcon: ({ color, size }) => (
             <IconSymbol 
-              size={size}
+              size={28}
               name="gearshape.fill" 
               color={color} 
             />
