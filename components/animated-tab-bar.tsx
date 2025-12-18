@@ -1,17 +1,16 @@
-import React, { useEffect } from 'react';
-import { View, TouchableOpacity, StyleSheet, Text, Platform } from 'react-native';
+import { Shadows } from '@/constants/shadows';
+import { Colors, Radius, Spacing } from '@/constants/theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect } from 'react';
+import { Platform, Text as RNText, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Animated, {
+  Extrapolate,
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
   withTiming,
-  interpolate,
-  Extrapolate,
 } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
-import { IconSymbol } from './ui/icon-symbol';
-import { Colors, Spacing, Radius } from '@/constants/theme';
-import { Shadows } from '@/constants/shadows';
 
 type TabBarProps = {
   state: any;
@@ -32,7 +31,7 @@ export function AnimatedTabBar({
     <View style={styles.container}>
       <View style={styles.backdrop}>
         <LinearGradient
-          colors={['rgba(255,255,255,0.98)', 'rgba(248,250,251,0.95)']}
+          colors={['rgba(255,255,255,0.98)', 'rgba(255,255,255,0.95)']}
           style={styles.gradient}
         >
           <View style={styles.tabBar}>
@@ -99,19 +98,22 @@ function TabBarItem({
   onPress,
   onLongPress,
 }: TabBarItemProps) {
-  const backgroundOpacity = useSharedValue(0);
-  const translateY = useSharedValue(0);
+  const backgroundOpacity = useSharedValue(isFocused ? 1 : 0);
+  const indicatorScale = useSharedValue(isFocused ? 1 : 0);
+  const labelOpacity = useSharedValue(isFocused ? 1 : 0.6);
 
   useEffect(() => {
-    // Animation du background
     backgroundOpacity.value = withTiming(isFocused ? 1 : 0, {
-      duration: 250,
+      duration: 200,
     });
     
-    // Légère translation vers le haut - réduite pour éviter le flou
-    translateY.value = withSpring(isFocused ? -1 : 0, {
-      damping: 20,
-      stiffness: 300,
+    indicatorScale.value = withSpring(isFocused ? 1 : 0, {
+      damping: 15,
+      stiffness: 200,
+    });
+
+    labelOpacity.value = withTiming(isFocused ? 1 : 0.6, {
+      duration: 200,
     });
   }, [isFocused]);
 
@@ -122,50 +124,41 @@ function TabBarItem({
         scale: interpolate(
           backgroundOpacity.value,
           [0, 1],
-          [0.85, 1],
+          [0.9, 1],
           Extrapolate.CLAMP
         ),
       },
-    ],
-  }));
-
-  const contentStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: translateY.value },
     ],
   }));
 
   const labelStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(
-      backgroundOpacity.value,
-      [0, 1],
-      [0.7, 1],
-      Extrapolate.CLAMP
-    ),
+    opacity: labelOpacity.value,
   }));
 
   const indicatorStyle = useAnimatedStyle(() => ({
-    opacity: backgroundOpacity.value,
     transform: [
       {
         scaleX: interpolate(
-          backgroundOpacity.value,
+          indicatorScale.value,
           [0, 1],
-          [0.3, 1],
+          [0.4, 1],
           Extrapolate.CLAMP
         ),
+      },
+      {
+        scaleY: indicatorScale.value,
       },
     ],
   }));
 
-  // Render icon - tailles FIXES multiples de 4 pour netteté maximale
-  const iconSize = 28; // Taille fixe, pas de changement pour éviter le flou
+  // Render icon - SANS ANIMATION pour éviter le flou
+  const iconSize = 28; // Taille fixe multiple de 4
   const renderIcon = () => {
     if (options.tabBarIcon) {
       const IconComponent = options.tabBarIcon({ 
         focused: isFocused, 
         color: isFocused ? activeColor : inactiveColor, 
-        size: iconSize, // Taille constante
+        size: iconSize,
       });
       return IconComponent;
     }
@@ -180,52 +173,63 @@ function TabBarItem({
       onPress={onPress}
       onLongPress={onLongPress}
       style={styles.tab}
-      activeOpacity={0.7}
+      activeOpacity={0.65}
     >
-      {/* Active Background avec gradient */}
-      <Animated.View style={[styles.activeBackground, backgroundStyle]}>
-        <LinearGradient
-          colors={[activeColor + '20', activeColor + '08']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 1 }}
-          style={styles.activeBg}
+      {/* Active Indicator (barre supérieure avec gradient doux) */}
+      <Animated.View style={[styles.indicator, indicatorStyle]}>
+        <View
+          style={[
+            styles.indicatorBar,
+            { 
+              backgroundColor: activeColor,
+              shadowColor: activeColor,
+              shadowOpacity: 0.4,
+              shadowRadius: 4,
+              shadowOffset: { width: 0, height: 2 },
+              elevation: 3,
+            }
+          ]}
         />
       </Animated.View>
 
-      {/* Content avec animation subtile */}
-      <Animated.View style={[styles.content, contentStyle]}>
-        {/* Icon Container - SANS scale pour éviter le flou */}
-        <View style={styles.iconContainer}>
-          <View style={styles.iconWrapper}>
-            {renderIcon()}
-          </View>
+      {/* Active Background subtil */}
+      <Animated.View style={[styles.activeBackground, backgroundStyle]}>
+        <View
+          style={[
+            styles.activeBg,
+            { backgroundColor: activeColor + '12' } // Très subtil
+          ]}
+        />
+      </Animated.View>
+
+      {/* Content - SANS transformation pour garder les icônes nettes */}
+      <View style={styles.content}>
+        {/* Icon Container - Taille fixe, pas d'animation */}
+        <View 
+          style={styles.iconContainer}
+          // Props pour forcer le rendu net
+          shouldRasterizeIOS={false}
+          renderToHardwareTextureAndroid={false}
+        >
+          {renderIcon()}
         </View>
 
         {/* Label */}
-        <Animated.Text
+        <RNText
           style={[
             styles.label,
-            labelStyle,
             { 
               color: isFocused ? activeColor : inactiveColor,
               fontWeight: isFocused ? '700' : '600',
+              opacity: isFocused ? 1 : 0.8,
             },
           ]}
           numberOfLines={1}
+          allowFontScaling={false}
         >
           {label}
-        </Animated.Text>
-      </Animated.View>
-
-      {/* Active Indicator (barre supérieure) */}
-      <Animated.View style={[styles.indicator, indicatorStyle]}>
-        <LinearGradient
-          colors={[activeColor, activeColor + 'DD']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={styles.indicatorBar}
-        />
-      </Animated.View>
+        </RNText>
+      </View>
     </TouchableOpacity>
   );
 }
@@ -238,35 +242,50 @@ const styles = StyleSheet.create({
     right: 0,
   },
   backdrop: {
-    ...Shadows.xl,
-    borderTopLeftRadius: Radius.xxl,
-    borderTopRightRadius: Radius.xxl,
-    overflow: 'hidden',
+    ...Shadows.lg,
+    borderTopLeftRadius: Radius.xl + 4,
+    borderTopRightRadius: Radius.xl + 4,
+    overflow: 'visible',
+    backgroundColor: '#FFFFFF',
   },
   gradient: {
-    borderTopLeftRadius: Radius.xxl,
-    borderTopRightRadius: Radius.xxl,
+    borderTopLeftRadius: Radius.xl + 4,
+    borderTopRightRadius: Radius.xl + 4,
   },
   tabBar: {
     flexDirection: 'row',
     paddingHorizontal: Spacing.xs,
-    paddingTop: Spacing.md,
+    paddingTop: Spacing.sm,
     paddingBottom: Platform.OS === 'ios' ? Spacing.xl : Spacing.md,
-    gap: Spacing.xs,
+    gap: Spacing.xs / 2,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: Spacing.sm,
+    paddingVertical: Spacing.sm + 2,
     paddingHorizontal: Spacing.xs,
     position: 'relative',
-    minHeight: 68,
+    minHeight: 66,
+  },
+  indicator: {
+    position: 'absolute',
+    top: 0,
+    width: 48,
+    height: 3,
+    alignItems: 'center',
+    overflow: 'visible',
+  },
+  indicatorBar: {
+    width: '100%',
+    height: '100%',
+    borderBottomLeftRadius: Radius.sm,
+    borderBottomRightRadius: Radius.sm,
   },
   activeBackground: {
     position: 'absolute',
-    width: '100%',
-    height: '100%',
+    width: '90%',
+    height: '85%',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -280,32 +299,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconContainer: {
+    width: 32, // Légèrement plus grand que l'icône pour éviter le flou
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconWrapper: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   label: {
     fontSize: 11,
     textAlign: 'center',
-    letterSpacing: 0.3,
-  },
-  indicator: {
-    position: 'absolute',
-    top: 0,
-    width: 44,
-    height: 4,
-    alignItems: 'center',
-  },
-  indicatorBar: {
-    width: '100%',
-    height: '100%',
-    borderBottomLeftRadius: Radius.sm,
-    borderBottomRightRadius: Radius.sm,
+    letterSpacing: 0,
+    includeFontPadding: false,
   },
 });

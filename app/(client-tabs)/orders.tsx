@@ -8,18 +8,23 @@ import {
   FlatList,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Colors, Spacing, Radius, RoleColors } from '@/constants/theme';
 import { IconSymbol } from '@/components/ui/icon-symbol';
+import { Shadows } from '@/constants/shadows';
+
+const PRIMARY_COLOR = RoleColors.client;
+const PRIMARY_LIGHT = '#60A5FA';
 
 type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
 
 const STATUS_CONFIG: Record<OrderStatus, { label: string; color: string; icon: string }> = {
   pending: { label: 'En attente', color: '#F59E0B', icon: 'clock.fill' },
-  confirmed: { label: 'Confirmee', color: '#3B82F6', icon: 'checkmark.circle.fill' },
-  processing: { label: 'En preparation', color: '#8B5CF6', icon: 'shippingbox.fill' },
+  confirmed: { label: 'Confirmée', color: PRIMARY_COLOR, icon: 'checkmark.circle.fill' },
+  processing: { label: 'En préparation', color: '#8B5CF6', icon: 'shippingbox.fill' },
   shipped: { label: 'En livraison', color: RoleColors.courier, icon: 'truck.box.fill' },
-  delivered: { label: 'Livree', color: RoleColors.vendor, icon: 'checkmark.circle.fill' },
-  cancelled: { label: 'Annulee', color: '#EF4444', icon: 'xmark.circle.fill' },
+  delivered: { label: 'Livrée', color: '#10B981', icon: 'checkmark.circle.fill' },
+  cancelled: { label: 'Annulée', color: '#EF4444', icon: 'xmark.circle.fill' },
 };
 
 const MOCK_ORDERS = [
@@ -70,8 +75,8 @@ const MOCK_ORDERS = [
 const TABS = [
   { id: 'all', label: 'Toutes' },
   { id: 'pending', label: 'En cours' },
-  { id: 'delivered', label: 'Livrees' },
-  { id: 'cancelled', label: 'Annulees' },
+  { id: 'delivered', label: 'Livrées' },
+  { id: 'cancelled', label: 'Annulées' },
 ];
 
 export default function OrdersScreen() {
@@ -113,13 +118,13 @@ export default function OrdersScreen() {
           {order.items.slice(0, 2).map((item) => (
             <View key={item.id} style={styles.itemRow}>
               <View style={styles.itemImage}>
-                <IconSymbol name="photo" size={18} color={Colors.light.muted} />
+                <IconSymbol name="photo" size={18} color={PRIMARY_COLOR} />
               </View>
               <View style={styles.itemDetails}>
                 <Text style={styles.itemName} numberOfLines={1}>{item.name}</Text>
-                <Text style={styles.itemMeta}>Qte: {item.quantity}</Text>
+                <Text style={styles.itemMeta}>Qté: {item.quantity}</Text>
               </View>
-              <Text style={styles.itemPrice}>{item.price.toLocaleString()} FC</Text>
+              <Text style={styles.itemPrice}>{(item.price / 1000).toFixed(0)}K</Text>
             </View>
           ))}
           {order.items.length > 2 && (
@@ -132,11 +137,11 @@ export default function OrdersScreen() {
           <View style={styles.trackingCard}>
             <View style={styles.trackingInfo}>
               <View style={styles.courierAvatar}>
-                <IconSymbol name="person.fill" size={16} color={RoleColors.courier} />
+                <IconSymbol name="person.fill" size={16} color="#FFFFFF" />
               </View>
               <View style={styles.courierDetails}>
                 <Text style={styles.courierName}>{order.tracking.courier}</Text>
-                <Text style={styles.eta}>Arrivee estimee: {order.tracking.eta}</Text>
+                <Text style={styles.eta}>Arrivée estimée: {order.tracking.eta}</Text>
               </View>
             </View>
             <TouchableOpacity style={styles.callBtn}>
@@ -148,7 +153,7 @@ export default function OrdersScreen() {
         {/* Footer */}
         <View style={styles.orderFooter}>
           <Text style={styles.totalLabel}>{order.items.length} article(s)</Text>
-          <Text style={styles.totalValue}>{order.total.toLocaleString()} FC</Text>
+          <Text style={[styles.totalValue, { color: PRIMARY_COLOR }]}>{(order.total / 1000).toFixed(0)}K FC</Text>
         </View>
 
         {/* Timeline indicator */}
@@ -163,13 +168,13 @@ export default function OrdersScreen() {
                 <View key={step} style={styles.timelineStep}>
                   <View style={[
                     styles.timelineDot,
-                    isCompleted && styles.timelineDotCompleted,
+                    isCompleted && { backgroundColor: PRIMARY_COLOR },
                     isCurrent && styles.timelineDotCurrent,
                   ]} />
                   {index < 4 && (
                     <View style={[
                       styles.timelineLine,
-                      isCompleted && index < stepIndex && styles.timelineLineCompleted,
+                      isCompleted && index < stepIndex && { backgroundColor: PRIMARY_COLOR },
                     ]} />
                   )}
                 </View>
@@ -184,12 +189,15 @@ export default function OrdersScreen() {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <LinearGradient 
+        colors={[PRIMARY_COLOR, PRIMARY_LIGHT]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.header}
+      >
         <Text style={styles.title}>Mes Commandes</Text>
-        <TouchableOpacity style={styles.searchBtn}>
-          <IconSymbol name="magnifyingglass" size={22} color={Colors.light.foreground} />
-        </TouchableOpacity>
-      </View>
+        <Text style={styles.subtitle}>{filteredOrders.length} commande(s)</Text>
+      </LinearGradient>
 
       {/* Tabs */}
       <ScrollView
@@ -225,12 +233,12 @@ export default function OrdersScreen() {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyState}>
-            <View style={styles.emptyIcon}>
-              <IconSymbol name="shippingbox.fill" size={48} color={Colors.light.muted} />
+            <View style={[styles.emptyIcon, { backgroundColor: PRIMARY_COLOR + '15' }]}>
+              <IconSymbol name="shippingbox.fill" size={48} color={PRIMARY_COLOR} />
             </View>
             <Text style={styles.emptyTitle}>Aucune commande</Text>
             <Text style={styles.emptyText}>
-              Vos commandes apparaitront ici
+              Vos commandes apparaîtront ici
             </Text>
           </View>
         }
@@ -242,55 +250,54 @@ export default function OrdersScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F9FAFB',
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.xxl + 10,
-    paddingBottom: Spacing.md,
-    backgroundColor: '#FFFFFF',
+    paddingTop: Spacing.xxl + 24,
+    paddingBottom: Spacing.lg,
+    borderBottomLeftRadius: Radius.xxl,
+    borderBottomRightRadius: Radius.xxl,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: Colors.light.foreground,
+    fontSize: 26,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: -0.5,
   },
-  searchBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#F1F5F9',
-    justifyContent: 'center',
-    alignItems: 'center',
+  subtitle: {
+    fontSize: 14,
+    color: 'rgba(255,255,255,0.85)',
+    marginTop: 4,
+    fontWeight: '500',
   },
   tabsContainer: {
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     gap: Spacing.sm,
     backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.light.border,
   },
   tab: {
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.full,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.secondary,
     marginRight: Spacing.sm,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
   },
   tabActive: {
-    backgroundColor: RoleColors.client,
+    backgroundColor: PRIMARY_COLOR,
+    borderColor: PRIMARY_COLOR,
   },
   tabText: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '600',
     color: Colors.light.muted,
   },
   tabTextActive: {
     color: '#FFFFFF',
+    fontWeight: '700',
   },
   listContent: {
     padding: Spacing.lg,
@@ -301,11 +308,9 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     padding: Spacing.lg,
     marginBottom: Spacing.md,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+    ...Shadows.sm,
   },
   orderHeader: {
     flexDirection: 'row',
@@ -322,18 +327,19 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: Colors.light.muted,
     marginTop: 2,
+    fontWeight: '500',
   },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: Spacing.sm,
-    paddingVertical: 4,
+    paddingVertical: 6,
     borderRadius: Radius.full,
   },
   statusText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   itemsPreview: {
     gap: Spacing.sm,
@@ -350,7 +356,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: Radius.md,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: PRIMARY_COLOR + '10',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -359,22 +365,23 @@ const styles = StyleSheet.create({
   },
   itemName: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '600',
     color: Colors.light.foreground,
   },
   itemMeta: {
     fontSize: 12,
     color: Colors.light.muted,
+    fontWeight: '500',
   },
   itemPrice: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
     color: Colors.light.foreground,
   },
   moreItems: {
     fontSize: 13,
-    color: RoleColors.client,
-    fontWeight: '500',
+    color: PRIMARY_COLOR,
+    fontWeight: '600',
   },
   trackingCard: {
     flexDirection: 'row',
@@ -394,7 +401,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: RoleColors.courier + '20',
+    backgroundColor: RoleColors.courier,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -403,13 +410,13 @@ const styles = StyleSheet.create({
   },
   courierName: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
     color: Colors.light.foreground,
   },
   eta: {
     fontSize: 12,
     color: RoleColors.courier,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   callBtn: {
     width: 40,
@@ -418,6 +425,7 @@ const styles = StyleSheet.create({
     backgroundColor: RoleColors.courier,
     justifyContent: 'center',
     alignItems: 'center',
+    ...Shadows.sm,
   },
   orderFooter: {
     flexDirection: 'row',
@@ -428,11 +436,12 @@ const styles = StyleSheet.create({
   totalLabel: {
     fontSize: 14,
     color: Colors.light.muted,
+    fontWeight: '500',
   },
   totalValue: {
     fontSize: 18,
-    fontWeight: '700',
-    color: RoleColors.client,
+    fontWeight: '800',
+    letterSpacing: -0.3,
   },
   timeline: {
     flexDirection: 'row',
@@ -454,11 +463,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     backgroundColor: Colors.light.border,
   },
-  timelineDotCompleted: {
-    backgroundColor: RoleColors.vendor,
-  },
   timelineDotCurrent: {
-    backgroundColor: RoleColors.client,
     width: 16,
     height: 16,
     borderRadius: 8,
@@ -469,9 +474,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.border,
     marginHorizontal: 4,
   },
-  timelineLineCompleted: {
-    backgroundColor: RoleColors.vendor,
-  },
   emptyState: {
     alignItems: 'center',
     paddingVertical: Spacing.xxl * 2,
@@ -480,19 +482,20 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: '#F1F5F9',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.lg,
   },
   emptyTitle: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '800',
     color: Colors.light.foreground,
     marginBottom: Spacing.xs,
+    letterSpacing: -0.3,
   },
   emptyText: {
     fontSize: 15,
     color: Colors.light.muted,
+    fontWeight: '500',
   },
 });

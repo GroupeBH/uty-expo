@@ -11,14 +11,16 @@ import {
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown, FadeOutDown, Layout } from 'react-native-reanimated';
-import { Colors, Spacing, Radius } from '@/constants/theme';
+import { Colors, Spacing, Radius, RoleColors } from '@/constants/theme';
 import { Shadows, ContainerPadding, MarginSystem } from '@/constants/shadows';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { AnimatedCard } from '@/components/ui/animated-card';
-import { GradientCard } from '@/components/ui/gradient-card';
 import { useAppSelector } from '@/state/store';
 import { selectIsAuthenticated } from '@/state/slices/authSlice';
 import { setGlobalPendingAction } from '@/hooks/use-auth-gate';
+
+const PRIMARY_COLOR = RoleColors.client;
+const PRIMARY_LIGHT = '#60A5FA';
 
 const MOCK_CART = [
   {
@@ -75,7 +77,7 @@ export default function CartScreen() {
   const applyPromo = () => {
     if (promoCode.toLowerCase() === 'uty2024') {
       setPromoApplied(true);
-      Alert.alert('Code applique', 'Reduction de 15% activee');
+      Alert.alert('Code appliqué', 'Réduction de 15% activée');
     } else {
       Alert.alert('Erreur', 'Code invalide');
     }
@@ -90,7 +92,7 @@ export default function CartScreen() {
   const handleCheckout = () => {
     requireAuth(() => {
       if (selectedCartItems.length === 0) {
-        Alert.alert('Erreur', 'Selectionnez un article');
+        Alert.alert('Erreur', 'Sélectionnez un article');
         return;
       }
       Alert.alert('Commande', 'Redirection...');
@@ -100,21 +102,17 @@ export default function CartScreen() {
   if (cartItems.length === 0) {
     return (
       <View style={styles.emptyContainer}>
-        <LinearGradient colors={['#667eea', '#764ba2']} style={styles.emptyIconContainer}>
-          <IconSymbol name="cart.fill" size={64} color="#FFFFFF" />
-        </LinearGradient>
+        <View style={[styles.emptyIconContainer, { backgroundColor: PRIMARY_COLOR + '15' }]}>
+          <IconSymbol name="cart.fill" size={64} color={PRIMARY_COLOR} />
+        </View>
         <Text style={styles.emptyTitle}>Panier vide</Text>
-        <Text style={styles.emptyText}>Decouvrez nos produits</Text>
+        <Text style={styles.emptyText}>Découvrez nos produits incroyables</Text>
         
-        <TouchableOpacity style={styles.shopBtnContainer} onPress={() => router.push('/(client-tabs)/search')}>
-          <LinearGradient
-            colors={['#667eea', '#764ba2']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.shopBtn}
-          >
-            <Text style={styles.shopBtnText}>Explorer</Text>
-          </LinearGradient>
+        <TouchableOpacity 
+          style={[styles.shopBtnContainer, { backgroundColor: PRIMARY_COLOR, ...Shadows.primary }]} 
+          onPress={() => router.push('/(client-tabs)/search')}
+        >
+          <Text style={styles.shopBtnText}>Commencer mes achats</Text>
         </TouchableOpacity>
       </View>
     );
@@ -123,7 +121,12 @@ export default function CartScreen() {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <LinearGradient colors={['#667eea', '#764ba2']} style={styles.header}>
+      <LinearGradient 
+        colors={[PRIMARY_COLOR, PRIMARY_LIGHT]} 
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.header}
+      >
         <View style={styles.headerContent}>
           <View>
             <Text style={styles.title}>Mon Panier</Text>
@@ -160,18 +163,18 @@ export default function CartScreen() {
                   }
                 >
                   {selectedItems.includes(item.id) ? (
-                    <LinearGradient colors={['#667eea', '#764ba2']} style={styles.checkboxActive}>
+                    <View style={[styles.checkboxActive, { backgroundColor: PRIMARY_COLOR }]}>
                       <IconSymbol name="checkmark" size={14} color="#FFFFFF" />
-                    </LinearGradient>
+                    </View>
                   ) : (
                     <View style={styles.checkboxInactive} />
                   )}
                 </TouchableOpacity>
 
                 {/* Image */}
-                <LinearGradient colors={['#f5f7fa', '#c3cfe2']} style={styles.itemImage}>
-                  <IconSymbol name="photo" size={32} color="#667eea" />
-                </LinearGradient>
+                <View style={styles.itemImage}>
+                  <IconSymbol name="photo" size={32} color={PRIMARY_COLOR} />
+                </View>
 
                 {/* Info */}
                 <View style={styles.itemInfo}>
@@ -179,7 +182,9 @@ export default function CartScreen() {
                     {item.name}
                   </Text>
                   <Text style={styles.itemVariant}>{item.variant}</Text>
-                  <Text style={styles.itemPrice}>{item.price.toLocaleString()} FC</Text>
+                  <Text style={[styles.itemPrice, { color: PRIMARY_COLOR }]}>
+                    {item.price.toLocaleString()} FC
+                  </Text>
 
                   {/* Quantity */}
                   <View style={styles.quantityControl}>
@@ -187,14 +192,14 @@ export default function CartScreen() {
                       style={styles.qtyBtn}
                       onPress={() => updateQuantity(item.id, -1)}
                     >
-                      <IconSymbol name="minus" size={14} color="#667eea" />
+                      <IconSymbol name="minus" size={14} color={PRIMARY_COLOR} />
                     </TouchableOpacity>
                     <Text style={styles.qtyText}>{item.quantity}</Text>
                     <TouchableOpacity
                       style={styles.qtyBtn}
                       onPress={() => updateQuantity(item.id, 1)}
                     >
-                      <IconSymbol name="plus" size={14} color="#667eea" />
+                      <IconSymbol name="plus" size={14} color={PRIMARY_COLOR} />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -204,7 +209,7 @@ export default function CartScreen() {
                   style={styles.deleteBtn}
                   onPress={() => removeItem(item.id)}
                 >
-                  <IconSymbol name="xmark" size={18} color={Colors.light.muted} />
+                  <IconSymbol name="xmark" size={18} color={Colors.light.destructive} />
                 </TouchableOpacity>
               </View>
             </AnimatedCard>
@@ -214,8 +219,8 @@ export default function CartScreen() {
         {/* Promo */}
         <AnimatedCard style={styles.promoCard} elevation="sm">
           <View style={styles.promoHeader}>
-            <View style={styles.promoIcon}>
-              <IconSymbol name="percent" size={16} color="#667eea" />
+            <View style={[styles.promoIcon, { backgroundColor: PRIMARY_COLOR + '15' }]}>
+              <IconSymbol name="percent" size={16} color={PRIMARY_COLOR} />
             </View>
             <Text style={styles.promoTitle}>Code promo</Text>
           </View>
@@ -232,23 +237,18 @@ export default function CartScreen() {
               />
             </View>
             <TouchableOpacity
-              style={styles.promoBtnContainer}
+              style={[styles.promoBtnContainer, { backgroundColor: promoApplied ? '#10B981' : PRIMARY_COLOR, ...Shadows.sm }]}
               onPress={applyPromo}
               disabled={promoApplied}
             >
-              <LinearGradient
-                colors={promoApplied ? ['#10B981', '#059669'] : ['#667eea', '#764ba2']}
-                style={styles.promoBtn}
-              >
-                <Text style={styles.promoBtnText}>{promoApplied ? 'OK' : 'OK'}</Text>
-              </LinearGradient>
+              <Text style={styles.promoBtnText}>{promoApplied ? '✓' : 'OK'}</Text>
             </TouchableOpacity>
           </View>
 
           {promoApplied && (
             <Animated.View entering={FadeInDown} style={styles.promoSuccess}>
               <IconSymbol name="checkmark.circle.fill" size={16} color="#10B981" />
-              <Text style={styles.promoSuccessText}>Code UTY2024 (-15%)</Text>
+              <Text style={styles.promoSuccessText}>Code UTY2024 appliqué (-15%)</Text>
             </Animated.View>
           )}
         </AnimatedCard>
@@ -266,7 +266,7 @@ export default function CartScreen() {
 
           {discount > 0 && (
             <View style={styles.summaryRow}>
-              <Text style={[styles.summaryLabel, { color: '#10B981' }]}>Reduction</Text>
+              <Text style={[styles.summaryLabel, { color: '#10B981' }]}>Réduction</Text>
               <Text style={[styles.summaryValue, { color: '#10B981' }]}>
                 -{discount.toLocaleString()} FC
               </Text>
@@ -285,24 +285,17 @@ export default function CartScreen() {
         <View style={styles.totalCard}>
           <View>
             <Text style={styles.totalLabel}>Total</Text>
-            <Text style={styles.totalValue}>{total.toLocaleString()} FC</Text>
+            <Text style={[styles.totalValue, { color: PRIMARY_COLOR }]}>{total.toLocaleString()} FC</Text>
           </View>
           <TouchableOpacity
-            style={styles.checkoutBtnContainer}
+            style={[styles.checkoutBtnContainer, { backgroundColor: PRIMARY_COLOR, ...Shadows.primary }]}
             onPress={handleCheckout}
             activeOpacity={0.9}
           >
-            <LinearGradient
-              colors={['#667eea', '#764ba2']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.checkoutBtn}
-            >
-              <Text style={styles.checkoutText}>Commander</Text>
-              <View style={styles.checkoutCount}>
-                <Text style={styles.checkoutCountText}>{selectedCartItems.length}</Text>
-              </View>
-            </LinearGradient>
+            <Text style={styles.checkoutText}>Commander</Text>
+            <View style={styles.checkoutCount}>
+              <Text style={styles.checkoutCountText}>{selectedCartItems.length}</Text>
+            </View>
           </TouchableOpacity>
         </View>
       </View>
@@ -313,12 +306,14 @@ export default function CartScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFB',
+    backgroundColor: '#F9FAFB',
   },
   header: {
-    paddingTop: Spacing.xxl + 10,
+    paddingTop: Spacing.xxl + 24,
     paddingHorizontal: ContainerPadding.screen,
     paddingBottom: Spacing.xl,
+    borderBottomLeftRadius: Radius.xxl,
+    borderBottomRightRadius: Radius.xxl,
   },
   headerContent: {
     flexDirection: 'row',
@@ -326,15 +321,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 28,
-    fontWeight: '900',
+    fontSize: 26,
+    fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: -0.5,
   },
   itemCount: {
     fontSize: 14,
-    color: 'rgba(255,255,255,0.8)',
+    color: 'rgba(255,255,255,0.85)',
     marginTop: 4,
+    fontWeight: '500',
   },
   headerBadge: {
     backgroundColor: 'rgba(255,255,255,0.25)',
@@ -343,8 +339,8 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   headerBadgeText: {
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
   scrollView: {
@@ -355,6 +351,7 @@ const styles = StyleSheet.create({
   },
   cartItem: {
     marginBottom: MarginSystem.listItem,
+    backgroundColor: Colors.light.card,
   },
   itemContent: {
     flexDirection: 'row',
@@ -379,12 +376,13 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.sm,
     borderWidth: 2,
     borderColor: Colors.light.border,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.secondary,
   },
   itemImage: {
     width: 80,
     height: 80,
     borderRadius: Radius.md,
+    backgroundColor: PRIMARY_COLOR + '10',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -400,18 +398,19 @@ const styles = StyleSheet.create({
   itemVariant: {
     fontSize: 13,
     color: Colors.light.muted,
+    fontWeight: '500',
   },
   itemPrice: {
     fontSize: 16,
-    fontWeight: '900',
-    color: '#667eea',
+    fontWeight: '800',
     marginTop: 4,
+    letterSpacing: -0.3,
   },
   quantityControl: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
-    borderRadius: Radius.sm,
+    backgroundColor: Colors.light.secondary,
+    borderRadius: Radius.md,
     padding: 2,
     alignSelf: 'flex-start',
     marginTop: 4,
@@ -433,13 +432,14 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: Colors.light.destructive + '15',
     justifyContent: 'center',
     alignItems: 'center',
   },
   promoCard: {
     padding: ContainerPadding.card,
     marginTop: MarginSystem.group,
+    backgroundColor: Colors.light.card,
   },
   promoHeader: {
     flexDirection: 'row',
@@ -448,10 +448,9 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   promoIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
-    backgroundColor: '#667eea' + '15',
+    width: 32,
+    height: 32,
+    borderRadius: Radius.md,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -466,10 +465,12 @@ const styles = StyleSheet.create({
   },
   promoInput: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.secondary,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: Colors.light.border,
   },
   promoTextInput: {
     fontSize: 15,
@@ -478,12 +479,9 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.md,
   },
   promoBtnContainer: {
-    borderRadius: Radius.md,
-    overflow: 'hidden',
-  },
-  promoBtn: {
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md + 2,
+    borderRadius: Radius.md,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -499,7 +497,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#10B981' + '15',
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
-    borderRadius: Radius.sm,
+    borderRadius: Radius.md,
     marginTop: Spacing.md,
   },
   promoSuccessText: {
@@ -512,11 +510,11 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(255,255,255,0.98)',
+    backgroundColor: '#FFFFFF',
     borderTopLeftRadius: Radius.xxl,
     borderTopRightRadius: Radius.xxl,
     padding: ContainerPadding.screen,
-    paddingBottom: Spacing.xl,
+    paddingBottom: Spacing.xl + 10,
     ...Shadows.xl,
   },
   summaryLines: {
@@ -530,10 +528,11 @@ const styles = StyleSheet.create({
   summaryLabel: {
     fontSize: 14,
     color: Colors.light.muted,
+    fontWeight: '500',
   },
   summaryValue: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
     color: Colors.light.foreground,
   },
   totalCard: {
@@ -545,24 +544,20 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Colors.light.muted,
     marginBottom: 4,
+    fontWeight: '500',
   },
   totalValue: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: '900',
-    color: '#667eea',
     letterSpacing: -0.5,
   },
   checkoutBtnContainer: {
-    borderRadius: Radius.lg,
-    overflow: 'hidden',
-    ...Shadows.primary,
-  },
-  checkoutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,
+    borderRadius: Radius.lg,
   },
   checkoutText: {
     fontSize: 16,
@@ -587,6 +582,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.xl,
+    backgroundColor: '#F9FAFB',
   },
   emptyIconContainer: {
     width: 120,
@@ -598,24 +594,22 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 24,
-    fontWeight: '900',
+    fontWeight: '800',
     color: Colors.light.foreground,
     marginBottom: Spacing.sm,
+    letterSpacing: -0.5,
   },
   emptyText: {
     fontSize: 15,
     color: Colors.light.muted,
     textAlign: 'center',
     marginBottom: Spacing.xl,
+    fontWeight: '500',
   },
   shopBtnContainer: {
-    borderRadius: Radius.lg,
-    overflow: 'hidden',
-    ...Shadows.primary,
-  },
-  shopBtn: {
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,
+    borderRadius: Radius.lg,
   },
   shopBtnText: {
     fontSize: 16,

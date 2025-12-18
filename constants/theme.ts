@@ -23,7 +23,7 @@ const foregroundLight = '#111827';
 const secondaryLight = '#F3F4F6';
 const secondaryForegroundLight = '#374151';
 const mutedLight = '#F3F4F6';
-const mutedForegroundLight = '#6B7280';
+const mutedForegroundLight = '#000000'; // Noir pour contraste maximal
 const accentLight = '#EEF2FF';
 const borderLight = '#E5E7EB';
 const inputBackgroundLight = '#F9FAFB';
@@ -53,8 +53,8 @@ export const Colors = {
     primaryDark,
     primaryForeground,
     tint: tintColorLight,
-    icon: mutedForegroundLight,
-    tabIconDefault: '#9CA3AF',
+    icon: '#000000',
+    tabIconDefault: '#000000', // Noir pour contraste maximal
     tabIconSelected: primary,
     card: backgroundLight,
     border: borderLight,
@@ -78,7 +78,7 @@ export const Colors = {
     primaryDark: primary,
     primaryForeground: backgroundDark,
     tint: tintColorDark,
-    icon: mutedForegroundDark,
+    icon: '#000000',
     tabIconDefault: '#9CA3AF',
     tabIconSelected: primaryLight,
     card: secondaryDark,
@@ -136,7 +136,7 @@ export const Fonts = Platform.select({
     /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
     /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
+    mono: 'ui-monospace', 
   },
   default: {
     sans: 'normal',

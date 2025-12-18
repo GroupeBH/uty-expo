@@ -11,18 +11,24 @@ import {
   Modal,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Colors, Spacing, Radius, RoleColors } from '@/constants/theme';
 import { IconSymbol } from '@/components/ui/icon-symbol';
+import { Shadows } from '@/constants/shadows';
 
 const { width } = Dimensions.get('window');
 const PRODUCT_CARD_WIDTH = (width - Spacing.lg * 2 - Spacing.md) / 2;
 
+const PRIMARY_COLOR = RoleColors.client;
+const PRIMARY_LIGHT = '#60A5FA';
+const WARM_ACCENT = '#F59E0B';
+
 const CATEGORIES = [
   { id: 'all', label: 'Tout', icon: 'square.grid.2x2.fill' },
-  { id: 'electronics', label: 'Electronique', icon: 'desktopcomputer' },
+  { id: 'electronics', label: 'Électronique', icon: 'desktopcomputer' },
   { id: 'fashion', label: 'Mode', icon: 'tshirt.fill' },
   { id: 'home', label: 'Maison', icon: 'house.fill' },
-  { id: 'beauty', label: 'Beaute', icon: 'sparkles' },
+  { id: 'beauty', label: 'Beauté', icon: 'sparkles' },
   { id: 'sports', label: 'Sports', icon: 'sportscourt.fill' },
 ];
 
@@ -35,15 +41,15 @@ const TOP_BRANDS = [
 
 const RECENT_SEARCHES = [
   'iPhone 15 Pro',
-  'Ecouteurs bluetooth',
-  'Montre connectee',
+  'Écouteurs bluetooth',
+  'Montre connectée',
   'Sneakers',
 ];
 
 const PRODUCTS = [
   { id: '1', name: 'iPhone 15 Pro Max 256GB', price: 1850000, oldPrice: 2100000, rating: 4.8, reviews: 256, seller: 'Apple Store', image: null },
   { id: '2', name: 'Samsung Galaxy S24 Ultra', price: 1650000, oldPrice: null, rating: 4.7, reviews: 189, seller: 'Tech Hub', image: null },
-  { id: '3', name: 'Ecouteurs AirPods Pro 2', price: 385000, oldPrice: 450000, rating: 4.9, reviews: 534, seller: 'Apple Store', image: null },
+  { id: '3', name: 'Écouteurs AirPods Pro 2', price: 385000, oldPrice: 450000, rating: 4.9, reviews: 534, seller: 'Apple Store', image: null },
   { id: '4', name: 'Montre Apple Watch Series 9', price: 680000, oldPrice: null, rating: 4.6, reviews: 198, seller: 'iStore DRC', image: null },
   { id: '5', name: 'MacBook Air M3 13"', price: 2100000, oldPrice: 2400000, rating: 4.9, reviews: 124, seller: 'Apple Store', image: null },
   { id: '6', name: 'Nike Air Force 1 Low', price: 185000, oldPrice: null, rating: 4.5, reviews: 342, seller: 'Sneaker World', image: null },
@@ -58,7 +64,6 @@ export default function SearchScreen() {
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortBy, setSortBy] = useState<'popular' | 'price_asc' | 'price_desc' | 'newest'>('popular');
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000000]);
   const [isFocused, setIsFocused] = useState(false);
 
   const filteredProducts = PRODUCTS.filter((p) => 
@@ -73,21 +78,26 @@ export default function SearchScreen() {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <LinearGradient 
+        colors={[PRIMARY_COLOR, PRIMARY_LIGHT]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.header}
+      >
         <View style={styles.searchBarContainer}>
           <View style={styles.searchBar}>
-            <IconSymbol name="magnifyingglass" size={20} color={Colors.light.muted} />
+            <IconSymbol name="magnifyingglass" size={20} color={Colors.light.mutedForeground} />
             <TextInput
               style={styles.searchInput}
               placeholder="Rechercher un produit..."
-              placeholderTextColor={Colors.light.muted}
+              placeholderTextColor={Colors.light.mutedForeground}
               value={search}
               onChangeText={setSearch}
               onFocus={() => setIsFocused(true)}
             />
             {search.length > 0 && (
               <TouchableOpacity onPress={clearSearch}>
-                <IconSymbol name="xmark.circle.fill" size={20} color={Colors.light.muted} />
+                <IconSymbol name="xmark.circle.fill" size={20} color={Colors.light.mutedForeground} />
               </TouchableOpacity>
             )}
           </View>
@@ -97,7 +107,7 @@ export default function SearchScreen() {
             </TouchableOpacity>
           )}
         </View>
-      </View>
+      </LinearGradient>
 
       {/* Search Suggestions (when focused and no results) */}
       {isFocused && search.length === 0 ? (
@@ -105,9 +115,9 @@ export default function SearchScreen() {
           {/* Recent Searches */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Recherches recentes</Text>
+              <Text style={styles.sectionTitle}>Recherches récentes</Text>
               <TouchableOpacity>
-                <Text style={styles.clearText}>Effacer</Text>
+                <Text style={[styles.clearText, { color: PRIMARY_COLOR }]}>Effacer</Text>
               </TouchableOpacity>
             </View>
             {RECENT_SEARCHES.map((term, index) => (
@@ -129,8 +139,8 @@ export default function SearchScreen() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.brandsScroll}>
               {TOP_BRANDS.map((brand) => (
                 <TouchableOpacity key={brand.id} style={styles.brandCard}>
-                  <View style={styles.brandLogo}>
-                    <IconSymbol name="storefront.fill" size={24} color={Colors.light.muted} />
+                  <View style={[styles.brandLogo, { backgroundColor: PRIMARY_COLOR + '15' }]}>
+                    <IconSymbol name="storefront.fill" size={24} color={PRIMARY_COLOR} />
                   </View>
                   <Text style={styles.brandName}>{brand.name}</Text>
                 </TouchableOpacity>
@@ -140,15 +150,15 @@ export default function SearchScreen() {
 
           {/* Trending Categories */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Categories tendances</Text>
+            <Text style={styles.sectionTitle}>Catégories tendances</Text>
             <View style={styles.trendingGrid}>
               {CATEGORIES.slice(1).map((cat) => (
                 <TouchableOpacity 
                   key={cat.id} 
-                  style={styles.trendingCard}
+                  style={[styles.trendingCard, { backgroundColor: PRIMARY_COLOR + '10' }]}
                   onPress={() => { setActiveCategory(cat.id); setIsFocused(false); }}
                 >
-                  <IconSymbol name={cat.icon as any} size={24} color={RoleColors.client} />
+                  <IconSymbol name={cat.icon as any} size={24} color={PRIMARY_COLOR} />
                   <Text style={styles.trendingText}>{cat.label}</Text>
                 </TouchableOpacity>
               ))}
@@ -168,7 +178,7 @@ export default function SearchScreen() {
                 key={cat.id}
                 style={[
                   styles.categoryChip,
-                  activeCategory === cat.id && styles.categoryChipActive,
+                  activeCategory === cat.id && [styles.categoryChipActive, { backgroundColor: PRIMARY_COLOR }],
                 ]}
                 onPress={() => setActiveCategory(cat.id)}
               >
@@ -199,7 +209,7 @@ export default function SearchScreen() {
                 style={styles.sortButton}
                 onPress={() => setShowFilters(true)}
               >
-                <IconSymbol name="line.3.horizontal.decrease.circle.fill" size={22} color={RoleColors.client} />
+                <IconSymbol name="line.3.horizontal.decrease.circle.fill" size={22} color={PRIMARY_COLOR} />
               </TouchableOpacity>
               <TouchableOpacity 
                 style={styles.viewModeButton}
@@ -230,32 +240,34 @@ export default function SearchScreen() {
                   onPress={() => router.push(`/product/${item.id}`)}
                 >
                   <TouchableOpacity style={styles.favoriteButton}>
-                    <IconSymbol name="heart.fill" size={18} color={Colors.light.muted} />
+                    <IconSymbol name="heart" size={18} color={Colors.light.muted} />
                   </TouchableOpacity>
                   {item.oldPrice && (
-                    <View style={styles.saleBadge}>
+                    <View style={[styles.saleBadge, { backgroundColor: WARM_ACCENT }]}>
                       <Text style={styles.saleText}>
                         -{Math.round((1 - item.price / item.oldPrice) * 100)}%
                       </Text>
                     </View>
                   )}
                   <View style={styles.productImage}>
-                    <IconSymbol name="photo" size={40} color={Colors.light.muted} />
+                    <IconSymbol name="photo" size={40} color={PRIMARY_COLOR} />
                   </View>
                   <View style={styles.productInfo}>
                     <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
                     <View style={styles.productRating}>
-                      <IconSymbol name="star.fill" size={12} color="#FFB800" />
+                      <IconSymbol name="star.fill" size={12} color={WARM_ACCENT} />
                       <Text style={styles.ratingText}>{item.rating}</Text>
                       <Text style={styles.reviewsText}>({item.reviews})</Text>
                     </View>
                     <View style={styles.priceRow}>
-                      <Text style={styles.productPrice}>{item.price.toLocaleString()} FC</Text>
+                      <Text style={[styles.productPrice, { color: PRIMARY_COLOR }]}>
+                        {(item.price / 1000).toFixed(0)}K FC
+                      </Text>
                       {item.oldPrice && (
-                        <Text style={styles.oldPrice}>{item.oldPrice.toLocaleString()}</Text>
+                        <Text style={styles.oldPrice}>{(item.oldPrice / 1000).toFixed(0)}K</Text>
                       )}
                     </View>
-                    <TouchableOpacity style={styles.addButton}>
+                    <TouchableOpacity style={[styles.addButton, { backgroundColor: PRIMARY_COLOR }]}>
                       <IconSymbol name="plus" size={16} color="#FFFFFF" />
                     </TouchableOpacity>
                   </View>
@@ -266,25 +278,27 @@ export default function SearchScreen() {
                   onPress={() => router.push(`/product/${item.id}`)}
                 >
                   <View style={styles.listImage}>
-                    <IconSymbol name="photo" size={32} color={Colors.light.muted} />
+                    <IconSymbol name="photo" size={32} color={PRIMARY_COLOR} />
                   </View>
                   <View style={styles.listInfo}>
                     <Text style={styles.listName} numberOfLines={2}>{item.name}</Text>
                     <Text style={styles.listSeller}>{item.seller}</Text>
                     <View style={styles.productRating}>
-                      <IconSymbol name="star.fill" size={12} color="#FFB800" />
+                      <IconSymbol name="star.fill" size={12} color={WARM_ACCENT} />
                       <Text style={styles.ratingText}>{item.rating}</Text>
                       <Text style={styles.reviewsText}>({item.reviews} avis)</Text>
                     </View>
                     <View style={styles.listPriceRow}>
-                      <Text style={styles.listPrice}>{item.price.toLocaleString()} FC</Text>
+                      <Text style={[styles.listPrice, { color: PRIMARY_COLOR }]}>
+                        {(item.price / 1000).toFixed(0)}K FC
+                      </Text>
                       {item.oldPrice && (
-                        <Text style={styles.listOldPrice}>{item.oldPrice.toLocaleString()} FC</Text>
+                        <Text style={styles.listOldPrice}>{(item.oldPrice / 1000).toFixed(0)}K FC</Text>
                       )}
                     </View>
                   </View>
-                  <TouchableOpacity style={styles.listCartButton}>
-                    <IconSymbol name="cart.fill" size={20} color={RoleColors.client} />
+                  <TouchableOpacity style={[styles.listCartButton, { backgroundColor: PRIMARY_COLOR + '15' }]}>
+                    <IconSymbol name="cart.fill" size={20} color={PRIMARY_COLOR} />
                   </TouchableOpacity>
                 </TouchableOpacity>
               )
@@ -303,7 +317,7 @@ export default function SearchScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Filtres</Text>
+              <Text style={styles.modalTitle}>Filtres et tri</Text>
               <TouchableOpacity onPress={() => setShowFilters(false)}>
                 <IconSymbol name="xmark" size={24} color={Colors.light.foreground} />
               </TouchableOpacity>
@@ -314,10 +328,10 @@ export default function SearchScreen() {
               <View style={styles.filterSection}>
                 <Text style={styles.filterLabel}>Trier par</Text>
                 {[
-                  { id: 'popular', label: 'Popularite' },
+                  { id: 'popular', label: 'Popularité' },
                   { id: 'price_asc', label: 'Prix croissant' },
-                  { id: 'price_desc', label: 'Prix decroissant' },
-                  { id: 'newest', label: 'Plus recents' },
+                  { id: 'price_desc', label: 'Prix décroissant' },
+                  { id: 'newest', label: 'Plus récents' },
                 ].map((option) => (
                   <TouchableOpacity
                     key={option.id}
@@ -327,40 +341,24 @@ export default function SearchScreen() {
                     <Text style={styles.sortOptionText}>{option.label}</Text>
                     <View style={[
                       styles.radio,
-                      sortBy === option.id && styles.radioActive,
+                      sortBy === option.id && [styles.radioActive, { borderColor: PRIMARY_COLOR }],
                     ]}>
-                      {sortBy === option.id && <View style={styles.radioInner} />}
+                      {sortBy === option.id && <View style={[styles.radioInner, { backgroundColor: PRIMARY_COLOR }]} />}
                     </View>
                   </TouchableOpacity>
                 ))}
-              </View>
-
-              {/* Price Range */}
-              <View style={styles.filterSection}>
-                <Text style={styles.filterLabel}>Fourchette de prix</Text>
-                <View style={styles.priceInputs}>
-                  <View style={styles.priceInput}>
-                    <Text style={styles.priceInputLabel}>Min</Text>
-                    <Text style={styles.priceInputValue}>{priceRange[0].toLocaleString()} FC</Text>
-                  </View>
-                  <View style={styles.priceInputDivider} />
-                  <View style={styles.priceInput}>
-                    <Text style={styles.priceInputLabel}>Max</Text>
-                    <Text style={styles.priceInputValue}>{priceRange[1].toLocaleString()} FC</Text>
-                  </View>
-                </View>
               </View>
             </ScrollView>
 
             <View style={styles.modalFooter}>
               <TouchableOpacity 
                 style={styles.resetButton}
-                onPress={() => { setSortBy('popular'); setPriceRange([0, 5000000]); }}
+                onPress={() => setSortBy('popular')}
               >
-                <Text style={styles.resetButtonText}>Reinitialiser</Text>
+                <Text style={styles.resetButtonText}>Réinitialiser</Text>
               </TouchableOpacity>
               <TouchableOpacity 
-                style={styles.applyButton}
+                style={[styles.applyButton, { backgroundColor: PRIMARY_COLOR }]}
                 onPress={() => setShowFilters(false)}
               >
                 <Text style={styles.applyButtonText}>Appliquer</Text>
@@ -376,15 +374,14 @@ export default function SearchScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F9FAFB',
   },
   header: {
-    backgroundColor: '#FFFFFF',
     paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.xxl + 10,
-    paddingBottom: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.light.border,
+    paddingTop: Spacing.xxl + 24,
+    paddingBottom: Spacing.lg,
+    borderBottomLeftRadius: Radius.xxl,
+    borderBottomRightRadius: Radius.xxl,
   },
   searchBarContainer: {
     flexDirection: 'row',
@@ -395,22 +392,24 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#FFFFFF',
     borderRadius: Radius.xl,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
+    paddingVertical: Spacing.sm + 2,
     gap: Spacing.sm,
+    ...Shadows.xs,
   },
   searchInput: {
     flex: 1,
     fontSize: 15,
     color: Colors.light.foreground,
     paddingVertical: 4,
+    fontWeight: '500',
   },
   cancelButton: {
     fontSize: 15,
-    color: RoleColors.client,
-    fontWeight: '600',
+    color: '#FFFFFF',
+    fontWeight: '700',
   },
   suggestionsContainer: {
     flex: 1,
@@ -434,7 +433,7 @@ const styles = StyleSheet.create({
   },
   clearText: {
     fontSize: 14,
-    color: RoleColors.client,
+    fontWeight: '600',
   },
   recentItem: {
     flexDirection: 'row',
@@ -446,6 +445,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     color: Colors.light.foreground,
+    fontWeight: '500',
   },
   brandsScroll: {
     marginTop: Spacing.sm,
@@ -459,14 +459,13 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#F1F5F9',
     justifyContent: 'center',
     alignItems: 'center',
   },
   brandName: {
     fontSize: 13,
     color: Colors.light.foreground,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   trendingGrid: {
     flexDirection: 'row',
@@ -476,7 +475,6 @@ const styles = StyleSheet.create({
   },
   trendingCard: {
     width: (width - Spacing.lg * 2 - Spacing.md * 2) / 3,
-    backgroundColor: '#F1F5F9',
     borderRadius: Radius.lg,
     padding: Spacing.md,
     alignItems: 'center',
@@ -485,7 +483,7 @@ const styles = StyleSheet.create({
   trendingText: {
     fontSize: 12,
     color: Colors.light.foreground,
-    fontWeight: '500',
+    fontWeight: '600',
     textAlign: 'center',
   },
   categoriesScroll: {
@@ -501,19 +499,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.full,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.secondary,
     marginRight: Spacing.sm,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
   },
   categoryChipActive: {
-    backgroundColor: RoleColors.client,
+    borderColor: 'transparent',
   },
   categoryText: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '600',
     color: Colors.light.muted,
   },
   categoryTextActive: {
     color: '#FFFFFF',
+    fontWeight: '700',
   },
   resultsHeader: {
     flexDirection: 'row',
@@ -525,6 +526,7 @@ const styles = StyleSheet.create({
   resultsCount: {
     fontSize: 14,
     color: Colors.light.muted,
+    fontWeight: '500',
   },
   resultsActions: {
     flexDirection: 'row',
@@ -549,11 +551,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: Radius.xl,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+    ...Shadows.sm,
   },
   favoriteButton: {
     position: 'absolute',
@@ -566,31 +566,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+    ...Shadows.sm,
   },
   saleBadge: {
     position: 'absolute',
     top: Spacing.sm,
     left: Spacing.sm,
-    backgroundColor: '#EF4444',
     paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: Radius.sm,
+    paddingVertical: 4,
+    borderRadius: Radius.md,
     zIndex: 1,
+    ...Shadows.sm,
   },
   saleText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#FFFFFF',
   },
   productImage: {
     width: '100%',
     height: 140,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.secondary,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -600,7 +596,7 @@ const styles = StyleSheet.create({
   },
   productName: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
     color: Colors.light.foreground,
     height: 36,
     marginBottom: 4,
@@ -613,12 +609,13 @@ const styles = StyleSheet.create({
   },
   ratingText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
     color: Colors.light.foreground,
   },
   reviewsText: {
     fontSize: 12,
     color: Colors.light.muted,
+    fontWeight: '500',
   },
   priceRow: {
     flexDirection: 'row',
@@ -627,13 +624,14 @@ const styles = StyleSheet.create({
   },
   productPrice: {
     fontSize: 16,
-    fontWeight: '700',
-    color: RoleColors.client,
+    fontWeight: '800',
+    letterSpacing: -0.3,
   },
   oldPrice: {
     fontSize: 12,
     color: Colors.light.muted,
     textDecorationLine: 'line-through',
+    fontWeight: '500',
   },
   addButton: {
     position: 'absolute',
@@ -641,10 +639,10 @@ const styles = StyleSheet.create({
     right: Spacing.md,
     width: 32,
     height: 32,
-    borderRadius: 10,
-    backgroundColor: RoleColors.client,
+    borderRadius: Radius.md,
     justifyContent: 'center',
     alignItems: 'center',
+    ...Shadows.sm,
   },
   listCard: {
     flexDirection: 'row',
@@ -652,18 +650,16 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     padding: Spacing.md,
     marginBottom: Spacing.md,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
     gap: Spacing.md,
+    ...Shadows.sm,
   },
   listImage: {
     width: 100,
     height: 100,
     borderRadius: Radius.lg,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.secondary,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -673,12 +669,13 @@ const styles = StyleSheet.create({
   },
   listName: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
     color: Colors.light.foreground,
   },
   listSeller: {
     fontSize: 13,
     color: Colors.light.muted,
+    fontWeight: '500',
   },
   listPriceRow: {
     flexDirection: 'row',
@@ -687,19 +684,19 @@ const styles = StyleSheet.create({
   },
   listPrice: {
     fontSize: 18,
-    fontWeight: '700',
-    color: RoleColors.client,
+    fontWeight: '800',
+    letterSpacing: -0.3,
   },
   listOldPrice: {
     fontSize: 14,
     color: Colors.light.muted,
     textDecorationLine: 'line-through',
+    fontWeight: '500',
   },
   listCartButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: RoleColors.client + '15',
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
@@ -725,8 +722,9 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '800',
     color: Colors.light.foreground,
+    letterSpacing: -0.3,
   },
   modalBody: {
     padding: Spacing.lg,
@@ -736,7 +734,7 @@ const styles = StyleSheet.create({
   },
   filterLabel: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
     color: Colors.light.foreground,
     marginBottom: Spacing.md,
   },
@@ -751,6 +749,7 @@ const styles = StyleSheet.create({
   sortOptionText: {
     fontSize: 15,
     color: Colors.light.foreground,
+    fontWeight: '500',
   },
   radio: {
     width: 22,
@@ -761,40 +760,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  radioActive: {
-    borderColor: RoleColors.client,
-  },
+  radioActive: {},
   radioInner: {
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: RoleColors.client,
-  },
-  priceInputs: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  priceInput: {
-    flex: 1,
-    backgroundColor: '#F1F5F9',
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
-  },
-  priceInputLabel: {
-    fontSize: 12,
-    color: Colors.light.muted,
-    marginBottom: 4,
-  },
-  priceInputValue: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: Colors.light.foreground,
-  },
-  priceInputDivider: {
-    width: 20,
-    height: 2,
-    backgroundColor: Colors.light.border,
-    marginHorizontal: Spacing.sm,
   },
   modalFooter: {
     flexDirection: 'row',
@@ -813,19 +783,19 @@ const styles = StyleSheet.create({
   },
   resetButtonText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
     color: Colors.light.foreground,
   },
   applyButton: {
     flex: 2,
     paddingVertical: Spacing.md,
     borderRadius: Radius.xl,
-    backgroundColor: RoleColors.client,
     alignItems: 'center',
+    ...Shadows.sm,
   },
   applyButtonText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#FFFFFF',
   },
 });

@@ -1,9 +1,8 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import { AnimatedTabBar } from '@/components/animated-tab-bar';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Colors, RoleColors } from '@/constants/theme';
-import { AnimatedTabBar } from '@/components/animated-tab-bar';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Tabs } from 'expo-router';
 
 export default function ClientTabLayout() {
   const colorScheme = useColorScheme();
@@ -14,7 +13,7 @@ export default function ClientTabLayout() {
         <AnimatedTabBar 
           {...props} 
           activeColor={RoleColors.client}
-          inactiveColor={Colors[colorScheme ?? 'light'].muted}
+          inactiveColor={Colors[colorScheme ?? 'light'].icon}
         />
       )}
       screenOptions={{

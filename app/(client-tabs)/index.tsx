@@ -29,13 +29,21 @@ const { width } = Dimensions.get('window');
 const CARD_PADDING = ContainerPadding.screen;
 const PRODUCT_CARD_WIDTH = (width - CARD_PADDING * 3) / 2;
 
+// Palette cohérente basée sur RoleColors.client (#0F9AFE)
+const PRIMARY_COLOR = RoleColors.client;
+const PRIMARY_LIGHT = '#60A5FA';
+const ACCENT_COLOR = '#8B5CF6'; // Violet élégant
+const ACCENT_LIGHT = '#A78BFA';
+const WARM_ACCENT = '#F59E0B'; // Orange doux pour les promotions
+const WARM_LIGHT = '#FCD34D';
+
 const CATEGORIES = [
-  { id: 'electronics', name: 'Tech', icon: 'desktopcomputer', gradient: ['#667eea', '#764ba2'] },
-  { id: 'fashion', name: 'Mode', icon: 'tshirt.fill', gradient: ['#f093fb', '#f5576c'] },
-  { id: 'home', name: 'Maison', icon: 'house.fill', gradient: ['#4facfe', '#00f2fe'] },
-  { id: 'beauty', name: 'Beaute', icon: 'sparkles', gradient: ['#fa709a', '#fee140'] },
-  { id: 'sports', name: 'Sports', icon: 'sportscourt.fill', gradient: ['#30cfd0', '#330867'] },
-  { id: 'food', name: 'Food', icon: 'cart.fill', gradient: ['#a8edea', '#fed6e3'] },
+  { id: 'electronics', name: 'Tech', icon: 'desktopcomputer', color: PRIMARY_COLOR },
+  { id: 'fashion', name: 'Mode', icon: 'tshirt.fill', color: ACCENT_COLOR },
+  { id: 'home', name: 'Maison', icon: 'house.fill', color: '#10B981' },
+  { id: 'beauty', name: 'Beauté', icon: 'sparkles', color: '#EC4899' },
+  { id: 'sports', name: 'Sports', icon: 'sportscourt.fill', color: '#6366F1' },
+  { id: 'food', name: 'Food', icon: 'cart.fill', color: '#14B8A6' },
 ];
 
 const FLASH_PRODUCTS = [
@@ -60,7 +68,7 @@ export default function HomeScreen() {
   const shimmer = useSharedValue(0);
 
   useEffect(() => {
-    shimmer.value = withRepeat(withTiming(1, { duration: 2000 }), -1, false);
+    shimmer.value = withRepeat(withTiming(1, { duration: 2500 }), -1, false);
   }, []);
 
   useEffect(() => {
@@ -87,9 +95,9 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header Premium */}
+        {/* Header Élégant */}
         <LinearGradient
-          colors={['#667eea', '#764ba2', '#f093fb']}
+          colors={[PRIMARY_COLOR, PRIMARY_LIGHT]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.header}
@@ -113,26 +121,29 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {/* Search Premium */}
+          {/* Search Raffiné */}
           <TouchableOpacity
             style={styles.searchBar}
             onPress={() => router.push('/(client-tabs)/search')}
             activeOpacity={0.9}
           >
             <View style={styles.searchContent}>
-              <IconSymbol name="magnifyingglass" size={20} color="#667eea" />
+              <IconSymbol name="magnifyingglass" size={20} color={PRIMARY_COLOR} />
               <Text style={styles.searchPlaceholder}>Rechercher un produit...</Text>
-              <IconSymbol name="mic.circle.fill" size={24} color="#667eea" />
+              <IconSymbol name="mic.circle.fill" size={24} color={PRIMARY_COLOR} />
             </View>
           </TouchableOpacity>
         </LinearGradient>
 
-        {/* Banner */}
+        {/* Banner Premium Cohérent */}
         <View style={styles.bannerContainer}>
-          <GradientCard colors={['#FF6B6B', '#FF8E53', '#FFA200']} style={styles.megaBanner}>
+          <GradientCard 
+            colors={[WARM_ACCENT, WARM_LIGHT]} 
+            style={styles.megaBanner}
+          >
             <Animated.View style={[styles.shimmerOverlay, shimmerStyle]}>
               <LinearGradient
-                colors={['transparent', 'rgba(255,255,255,0.3)', 'transparent']}
+                colors={['transparent', 'rgba(255,255,255,0.25)', 'transparent']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={StyleSheet.absoluteFill}
@@ -142,26 +153,27 @@ export default function HomeScreen() {
             <View style={styles.bannerContent}>
               <View style={styles.bannerBadge}>
                 <IconSymbol name="bolt.fill" size={12} color="#FFFFFF" />
-                <Text style={styles.bannerBadgeText}>MEGA DEAL</Text>
+                <Text style={styles.bannerBadgeText}>OFFRE SPÉCIALE</Text>
               </View>
-              <Text style={styles.bannerTitle}>70%</Text>
-              <Text style={styles.bannerSubtitle}>de reduction</Text>
+              <Text style={styles.bannerTitle}>Jusqu'à 70%</Text>
+              <Text style={styles.bannerSubtitle}>de réduction</Text>
               <TouchableOpacity style={styles.bannerButton}>
-                <Text style={styles.bannerButtonText}>Voir les offres</Text>
+                <Text style={styles.bannerButtonText}>Découvrir</Text>
               </TouchableOpacity>
             </View>
             
             <View style={styles.bannerIllustration}>
               <View style={[styles.floatingCircle, styles.circle1]} />
               <View style={[styles.floatingCircle, styles.circle2]} />
+              <View style={[styles.floatingCircle, styles.circle3]} />
             </View>
           </GradientCard>
         </View>
 
-        {/* Categories */}
+        {/* Categories Élégantes */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Categories</Text>
+            <Text style={styles.sectionTitle}>Catégories</Text>
             <TouchableOpacity onPress={() => router.push('/(client-tabs)/search')}>
               <Text style={styles.seeAllText}>Voir tout</Text>
             </TouchableOpacity>
@@ -174,31 +186,36 @@ export default function HomeScreen() {
           >
             {CATEGORIES.map((cat) => (
               <TouchableOpacity key={cat.id} style={styles.categoryWrapper}>
-                <GradientCard colors={cat.gradient} style={styles.categoryGradient}>
-                  <IconSymbol name={cat.icon as any} size={28} color="#FFFFFF" />
-                </GradientCard>
+                <View style={[styles.categoryCard, { backgroundColor: cat.color + '15' }]}>
+                  <View style={[styles.categoryIconBg, { backgroundColor: cat.color }]}>
+                    <IconSymbol name={cat.icon as any} size={24} color="#FFFFFF" />
+                  </View>
+                </View>
                 <Text style={styles.categoryName}>{cat.name}</Text>
               </TouchableOpacity>
             ))}
           </ScrollView>
         </View>
 
-        {/* Flash Sale */}
+        {/* Flash Sale Cohérent */}
         <View style={styles.section}>
           <View style={styles.flashHeader}>
             <View style={styles.flashTitleRow}>
-              <GradientCard colors={['#FF6B6B', '#FF8E53']} style={styles.flashIcon}>
+              <View style={[styles.flashIconBg, { backgroundColor: WARM_ACCENT }]}>
                 <IconSymbol name="bolt.fill" size={18} color="#FFFFFF" />
-              </GradientCard>
-              <Text style={styles.sectionTitle}>Flash Sale</Text>
+              </View>
+              <View style={styles.flashTitleCol}>
+                <Text style={styles.sectionTitle}>Ventes Flash</Text>
+                <Text style={styles.flashSubtitle}>Offres à durée limitée</Text>
+              </View>
             </View>
             
             <View style={styles.countdown}>
               {[countdown.hours, countdown.minutes, countdown.seconds].map((val, idx) => (
                 <React.Fragment key={idx}>
-                  <GradientCard colors={['#FF6B6B', '#FF8E53']} style={styles.countdownBox}>
+                  <View style={[styles.countdownBox, { backgroundColor: WARM_ACCENT }]}>
                     <Text style={styles.countdownText}>{formatTime(val)}</Text>
-                  </GradientCard>
+                  </View>
                   {idx < 2 && <Text style={styles.countdownSep}>:</Text>}
                 </React.Fragment>
               ))}
@@ -219,26 +236,31 @@ export default function HomeScreen() {
                   style={styles.flashCard}
                   elevation="md"
                 >
-                  <GradientCard colors={['#FF6B6B', '#FF8E53']} style={styles.discountBadge}>
+                  <View style={[styles.discountBadge, { backgroundColor: WARM_ACCENT }]}>
                     <Text style={styles.discountText}>-{discount}%</Text>
-                  </GradientCard>
+                  </View>
                   
-                  <LinearGradient
-                    colors={['#f5f7fa', '#c3cfe2']}
-                    style={styles.flashImage}
-                  >
-                    <IconSymbol name="photo" size={48} color="#667eea" />
-                  </LinearGradient>
+                  <View style={styles.flashImageContainer}>
+                    <LinearGradient
+                      colors={['#F3F4F6', '#E5E7EB']}
+                      style={styles.flashImage}
+                    >
+                      <IconSymbol name="photo" size={48} color={PRIMARY_COLOR} />
+                    </LinearGradient>
+                  </View>
                   
                   <View style={styles.flashInfo}>
                     <Text style={styles.flashName} numberOfLines={2}>{product.name}</Text>
                     <View style={styles.flashRatingRow}>
-                      <IconSymbol name="star.fill" size={12} color="#FFD700" />
+                      <IconSymbol name="star.fill" size={12} color={WARM_ACCENT} />
                       <Text style={styles.flashRatingText}>{product.rating}</Text>
+                      <Text style={styles.flashSales}>· {product.sales} vendus</Text>
                     </View>
                     <View style={styles.flashPriceRow}>
-                      <Text style={styles.flashPrice}>{(product.price / 1000).toFixed(0)}K</Text>
-                      <Text style={styles.flashOldPrice}>{(product.oldPrice / 1000).toFixed(0)}K</Text>
+                      <View>
+                        <Text style={styles.flashPrice}>{(product.price / 1000).toFixed(0)}K FC</Text>
+                        <Text style={styles.flashOldPrice}>{(product.oldPrice / 1000).toFixed(0)}K FC</Text>
+                      </View>
                     </View>
                   </View>
                 </AnimatedCard>
@@ -247,10 +269,10 @@ export default function HomeScreen() {
           </ScrollView>
         </View>
 
-        {/* Popular Products */}
+        {/* Popular Products Raffinés */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Populaires</Text>
+            <Text style={styles.sectionTitle}>Produits Populaires</Text>
             <TouchableOpacity>
               <Text style={styles.seeAllText}>Voir tout</Text>
             </TouchableOpacity>
@@ -266,34 +288,34 @@ export default function HomeScreen() {
               >
                 <View style={styles.productImageContainer}>
                   <LinearGradient
-                    colors={['#667eea', '#764ba2']}
+                    colors={[PRIMARY_LIGHT + '40', PRIMARY_COLOR + '20']}
                     style={styles.productImage}
                   >
-                    <IconSymbol name="photo" size={40} color="#FFFFFF" />
+                    <IconSymbol name="photo" size={40} color={PRIMARY_COLOR} />
                   </LinearGradient>
                   
                   {!product.inStock && (
                     <View style={styles.outOfStockOverlay}>
-                      <Text style={styles.outOfStockText}>Rupture</Text>
+                      <Text style={styles.outOfStockText}>Rupture de stock</Text>
                     </View>
                   )}
                   
                   <TouchableOpacity style={styles.wishlistBtn}>
-                    <IconSymbol name="heart.fill" size={16} color="#FF6B6B" />
+                    <IconSymbol name="heart" size={18} color={Colors.light.muted} />
                   </TouchableOpacity>
                 </View>
                 
                 <View style={styles.productInfo}>
                   <Text style={styles.productName} numberOfLines={2}>{product.name}</Text>
                   <View style={styles.productRatingRow}>
-                    <IconSymbol name="star.fill" size={12} color="#FFD700" />
+                    <IconSymbol name="star.fill" size={12} color={WARM_ACCENT} />
                     <Text style={styles.productRatingText}>{product.rating}</Text>
                   </View>
                   <View style={styles.productBottom}>
-                    <Text style={styles.productPrice}>{(product.price / 1000).toFixed(0)}K</Text>
-                    <GradientCard colors={['#667eea', '#764ba2']} style={styles.addBtn}>
-                      <IconSymbol name="plus" size={16} color="#FFFFFF" />
-                    </GradientCard>
+                    <Text style={styles.productPrice}>{(product.price / 1000).toFixed(0)}K FC</Text>
+                    <TouchableOpacity style={[styles.addBtn, { backgroundColor: PRIMARY_COLOR }]}>
+                      <IconSymbol name="plus" size={18} color="#FFFFFF" />
+                    </TouchableOpacity>
                   </View>
                 </View>
               </AnimatedCard>
@@ -310,27 +332,29 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFB',
+    backgroundColor: '#F9FAFB',
   },
   header: {
-    paddingTop: Spacing.xxl + 20,
+    paddingTop: Spacing.xxl + 24,
     paddingHorizontal: CARD_PADDING,
-    paddingBottom: Spacing.xl,
+    paddingBottom: Spacing.xl + 4,
+    borderBottomLeftRadius: Radius.xxl,
+    borderBottomRightRadius: Radius.xxl,
   },
   headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: Spacing.xl,
+    marginBottom: Spacing.lg,
   },
   greeting: {
     fontSize: 15,
-    color: 'rgba(255,255,255,0.9)',
+    color: 'rgba(255,255,255,0.95)',
     fontWeight: '500',
     marginBottom: 4,
   },
   userName: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: -0.5,
@@ -346,6 +370,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.2)',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
   },
   notificationDot: {
     position: 'absolute',
@@ -354,12 +380,12 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#FF6B6B',
+    backgroundColor: '#EF4444',
   },
   searchBar: {
-    borderRadius: Radius.xxl,
-    backgroundColor: 'rgba(255,255,255,0.95)',
-    ...Shadows.md,
+    borderRadius: Radius.xl,
+    backgroundColor: '#FFFFFF',
+    ...Shadows.sm,
   },
   searchContent: {
     flexDirection: 'row',
@@ -371,20 +397,23 @@ const styles = StyleSheet.create({
   searchPlaceholder: {
     flex: 1,
     fontSize: 15,
-    color: '#667eea',
+    color: Colors.light.mutedForeground,
     fontWeight: '500',
   },
   bannerContainer: {
     paddingHorizontal: CARD_PADDING,
-    marginTop: -Spacing.md,
+    marginTop: Spacing.lg,
     marginBottom: MarginSystem.section,
   },
   megaBanner: {
-    height: 160,
+    height: 170,
     overflow: 'hidden',
+    borderRadius: Radius.xl,
+    ...Shadows.md,
   },
   shimmerOverlay: {
     ...StyleSheet.absoluteFillObject,
+    zIndex: 0,
   },
   bannerContent: {
     padding: Spacing.lg,
@@ -394,12 +423,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(255,255,255,0.25)',
+    backgroundColor: 'rgba(255,255,255,0.3)',
     paddingHorizontal: Spacing.sm,
     paddingVertical: 4,
     borderRadius: Radius.full,
     alignSelf: 'flex-start',
-    marginBottom: Spacing.xs,
+    marginBottom: Spacing.sm,
   },
   bannerBadgeText: {
     fontSize: 10,
@@ -408,53 +437,61 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   bannerTitle: {
-    fontSize: 48,
+    fontSize: 38,
     fontWeight: '900',
     color: '#FFFFFF',
-    letterSpacing: -2,
-    lineHeight: 52,
+    letterSpacing: -1.5,
+    lineHeight: 42,
   },
   bannerSubtitle: {
     fontSize: 16,
     fontWeight: '600',
     color: '#FFFFFF',
     marginBottom: Spacing.md,
+    opacity: 0.95,
   },
   bannerButton: {
     backgroundColor: '#FFFFFF',
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
+    paddingVertical: Spacing.sm + 2,
     borderRadius: Radius.full,
     alignSelf: 'flex-start',
+    ...Shadows.sm,
   },
   bannerButtonText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#FF6B6B',
+    color: WARM_ACCENT,
   },
   bannerIllustration: {
     position: 'absolute',
-    right: -20,
-    top: 20,
-    width: 150,
-    height: 150,
+    right: -10,
+    top: 10,
+    width: 160,
+    height: 160,
   },
   floatingCircle: {
     position: 'absolute',
     borderRadius: 9999,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: 'rgba(255,255,255,0.12)',
   },
   circle1: {
     width: 100,
     height: 100,
-    top: 0,
+    top: 10,
     right: 0,
   },
   circle2: {
     width: 70,
     height: 70,
-    top: 50,
-    right: 40,
+    top: 60,
+    right: 50,
+  },
+  circle3: {
+    width: 50,
+    height: 50,
+    top: 30,
+    right: 80,
   },
   section: {
     marginBottom: MarginSystem.section,
@@ -467,7 +504,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   sectionTitle: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '800',
     color: Colors.light.foreground,
     letterSpacing: -0.3,
@@ -475,7 +512,7 @@ const styles = StyleSheet.create({
   seeAllText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#667eea',
+    color: PRIMARY_COLOR,
   },
   categoriesScroll: {
     paddingHorizontal: CARD_PADDING,
@@ -485,13 +522,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.sm,
   },
-  categoryGradient: {
+  categoryCard: {
     width: 72,
     height: 72,
     borderRadius: Radius.lg,
     justifyContent: 'center',
     alignItems: 'center',
-    ...Shadows.sm,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+  },
+  categoryIconBg: {
+    width: 44,
+    height: 44,
+    borderRadius: Radius.md,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   categoryName: {
     fontSize: 13,
@@ -505,24 +550,36 @@ const styles = StyleSheet.create({
   flashTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm,
+    justifyContent: 'space-between',
     marginBottom: Spacing.sm,
   },
-  flashIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
+  flashIconBg: {
+    width: 40,
+    height: 40,
+    borderRadius: Radius.md,
     justifyContent: 'center',
     alignItems: 'center',
+    ...Shadows.sm,
+  },
+  flashTitleCol: {
+    flex: 1,
+    marginLeft: Spacing.sm,
+  },
+  flashSubtitle: {
+    fontSize: 12,
+    color: Colors.light.mutedForeground,
+    fontWeight: '500',
+    marginTop: 2,
   },
   countdown: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   countdownBox: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: Radius.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: Radius.md,
+    ...Shadows.xs,
   },
   countdownText: {
     fontSize: 16,
@@ -533,32 +590,37 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
     color: Colors.light.foreground,
-    marginHorizontal: 4,
+    marginHorizontal: 6,
   },
   flashScroll: {
     paddingHorizontal: CARD_PADDING,
     gap: MarginSystem.listItem,
   },
   flashCard: {
-    width: 160,
+    width: 170,
+    backgroundColor: Colors.light.card,
   },
   discountBadge: {
     position: 'absolute',
     top: Spacing.sm,
     left: Spacing.sm,
     zIndex: 1,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 4,
-    borderRadius: Radius.sm,
+    paddingHorizontal: Spacing.sm + 2,
+    paddingVertical: 6,
+    borderRadius: Radius.md,
+    ...Shadows.sm,
   },
   discountText: {
     fontSize: 12,
     fontWeight: '800',
     color: '#FFFFFF',
   },
+  flashImageContainer: {
+    overflow: 'hidden',
+  },
   flashImage: {
     width: '100%',
-    height: 120,
+    height: 130,
     borderTopLeftRadius: Radius.lg,
     borderTopRightRadius: Radius.lg,
     justifyContent: 'center',
@@ -572,34 +634,41 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.light.foreground,
     marginBottom: 6,
-    minHeight: 36,
+    minHeight: 38,
   },
   flashRatingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginBottom: 6,
+    marginBottom: Spacing.sm,
   },
   flashRatingText: {
     fontSize: 13,
     fontWeight: '700',
     color: Colors.light.foreground,
   },
+  flashSales: {
+    fontSize: 12,
+    color: Colors.light.mutedForeground,
+    fontWeight: '500',
+  },
   flashPriceRow: {
     flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: Spacing.sm,
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   flashPrice: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '900',
-    color: '#667eea',
+    color: PRIMARY_COLOR,
+    letterSpacing: -0.3,
   },
   flashOldPrice: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '500',
     color: Colors.light.muted,
     textDecorationLine: 'line-through',
+    marginTop: 2,
   },
   productsGrid: {
     flexDirection: 'row',
@@ -609,13 +678,14 @@ const styles = StyleSheet.create({
   },
   productCard: {
     width: PRODUCT_CARD_WIDTH,
+    backgroundColor: Colors.light.card,
   },
   productImageContainer: {
     position: 'relative',
   },
   productImage: {
     width: '100%',
-    height: 140,
+    height: 150,
     borderTopLeftRadius: Radius.lg,
     borderTopRightRadius: Radius.lg,
     justifyContent: 'center',
@@ -623,14 +693,14 @@ const styles = StyleSheet.create({
   },
   outOfStockOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: 'rgba(0,0,0,0.6)',
     justifyContent: 'center',
     alignItems: 'center',
     borderTopLeftRadius: Radius.lg,
     borderTopRightRadius: Radius.lg,
   },
   outOfStockText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -638,9 +708,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: Spacing.sm,
     right: Spacing.sm,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: 'rgba(255,255,255,0.95)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -654,7 +724,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.light.foreground,
     marginBottom: 6,
-    minHeight: 36,
+    minHeight: 38,
   },
   productRatingRow: {
     flexDirection: 'row',
@@ -673,15 +743,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   productPrice: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '900',
-    color: '#667eea',
+    color: PRIMARY_COLOR,
+    letterSpacing: -0.3,
   },
   addBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
+    width: 36,
+    height: 36,
+    borderRadius: Radius.md,
     justifyContent: 'center',
     alignItems: 'center',
+    ...Shadows.sm,
   },
 });
